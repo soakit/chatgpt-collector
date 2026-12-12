@@ -36,6 +36,8 @@ USER_AGENT = (
 
 PATH = os.path.abspath(os.path.dirname(__file__))
 
+FILEPATH_PROTOCAL = "file://"
+
 FILE_LOCK = Lock()
 
 

@@ -273,7 +273,7 @@ Cloudflare Worker：把上面收集到的一堆链接塞进 KV（namespace 变�
 
 ## 13. 代码里几个已知的坑
 
-1. **`utils.FILEPATH_PROTOCAL` 未定义** —— `push.py:386`（`PushToLocal.raw_url`）引用了它，`utils.py` 里只有 `CTX`/`USER_AGENT`/`PATH`/`FILE_LOCK`。local 模式一调 `raw_url()` 就 `AttributeError`。要用 local 存储得先在 `utils.py` 补一个 `FILEPATH_PROTOCAL = "file://"`。
+1. **`utils.FILEPATH_PROTOCAL`** —— `push.py:386`（`PushToLocal.raw_url`）用它拼本地文件 URL。已在 `utils.py` 定义为 `FILEPATH_PROTOCAL = "file://"` 前缀，与 `os.path.abspath(...)` 拼接得到 `file://<abs path>`。
 2. **`config.default.json` 是旧格式**，`main.py` 现在必须有 `storage` 段。
 3. **`cmd/download.py` 少声明 `requests` 依赖**。
 4. **`scripts/aalib.py` 不存在**，配置里写了只会打错误日志。
