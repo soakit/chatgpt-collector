@@ -73,7 +73,7 @@ class RequestParams(object):
     token: str = ""
 
     # 模型名称
-    model: str = "gpt-3.5-turbo"
+    model: str = "gpt-5-mini"
 
     # 模型映射
     mapping: dict = None
@@ -139,7 +139,7 @@ def get_payload(question: str, model: str, stream: bool = True, style: int = 0) 
         return {"contents": [{"role": "user", "parts": [{"text": question}]}]}
 
     payload = {
-        "model": model or "gpt-3.5-turbo",
+        "model": model or "gpt-5-mini",
         "temperature": 0,
         "max_tokens": 1000,
         "top_p": 1,
@@ -161,9 +161,9 @@ def get_payload(question: str, model: str, stream: bool = True, style: int = 0) 
 def get_model_name(provider: str, version: int) -> str:
     provider = utils.trim(provider).lower()
     if provider.startswith("claude"):
-        return "claude-3-opus-20240229" if version == 4 else "claude-3-haiku-20240307"
+        return "claude-sonnet-4-5" if version == 4 else "claude-3-haiku-20240307"
 
-    return "gpt-4-turbo" if version == 4 else "gpt-3.5-turbo"
+    return "gpt-5" if version == 4 else "gpt-5-mini"
 
 
 def get_model_version(model: str, soft: bool = False, opposite: bool = False) -> int:
@@ -172,11 +172,18 @@ def get_model_version(model: str, soft: bool = False, opposite: bool = False) ->
         return 0
 
     if model.startswith("gpt-"):
-        if model == "gpt-4o-mini":
+        # gpt-5-mini is the entry-level probe model (version 3, Intelligence Index
+        # ~25 in the 2026-07 chart) so a successful probe still triggers a version
+        # check against a version-4 model. gpt-5 and later count as version 4;
+        # that keeps the probe target above DeepSeek V4 Flash (max), which scores
+        # ~53 on the same chart (GPT-5.5 (low) ~49, GPT-5 (high) ~54).
+        if model == "gpt-5-mini" or model.startswith("gpt-5-mini-"):
             return 3
-        return 4 if model.startswith("gpt-4") else 3
+        if model.startswith("gpt-5") or model.startswith("gpt-4"):
+            return 4
+        return 3
     elif model.startswith("claude-"):
-        return 4 if re.match(r"claude-3-(opus|5-sonnet)-", model) else 3
+        return 4 if re.match(r"claude-(3-5-sonnet|3-opus|sonnet-4|opus-4|sonnet-5|opus-5)", model) else 3
 
     if soft and re.search(r"-4", model) is not None:
         return 4
@@ -356,7 +363,7 @@ def chat(
     url: str,
     question: str = "",
     keyword: str = "",
-    model: str = "gpt-3.5-turbo",
+    model: str = "gpt-5-mini",
     stream: bool = False,
     token: str = "",
     retry: int = 3,
@@ -369,7 +376,7 @@ def chat(
         return CheckResult(available=False, terminate=True)
 
     customize_headers = get_headers(domain=url, token=token, customize_headers=headers, style=style)
-    model = utils.trim(model) or "gpt-3.5-turbo"
+    model = utils.trim(model) or "gpt-5-mini"
     retry = 3 if retry < 0 else retry
     timeout = 15 if timeout <= 0 else timeout
 
@@ -451,7 +458,7 @@ async def chat_async(
     url: str,
     question: str = "",
     keyword: str = "",
-    model: str = "gpt-3.5-turbo",
+    model: str = "gpt-5-mini",
     stream: bool = False,
     token: str = "",
     retry: int = 3,
@@ -466,7 +473,7 @@ async def chat_async(
     if retry <= 0:
         return CheckResult(available=False)
 
-    model = model.strip() or "gpt-3.5-turbo"
+    model = model.strip() or "gpt-5-mini"
     customize_headers = get_headers(domain=url, token=token, customize_headers=headers, style=style)
     payload = get_payload(question=question, model=model, stream=stream, style=style)
     timeout = 6 if timeout <= 0 else timeout
@@ -551,7 +558,7 @@ def check(
     wander: bool = False,
     question: str = "",
     keyword: str = "",
-    model: str = "gpt-3.5-turbo",
+    model: str = "gpt-5-mini",
     detect: bool = True,
     style: int = 0,
     headers: dict = None,
@@ -565,7 +572,7 @@ def check(
         if not params or not params.url:
             continue
 
-        real_model = params.model or model or "gpt-3.5-turbo"
+        real_model = params.model or model or "gpt-5-mini"
         style = params.style or style
 
         # available check
@@ -655,7 +662,7 @@ def check_concurrent(
     wander: bool = False,
     question: str = "",
     keyword: str = "",
-    model: str = "gpt-3.5-turbo",
+    model: str = "gpt-5-mini",
     num_threads: int = -1,
     show_progress: bool = False,
     index: int = 0,
@@ -668,7 +675,7 @@ def check_concurrent(
         return []
 
     filename = utils.trim(filename)
-    model = utils.trim(model) or "gpt-3.5-turbo"
+    model = utils.trim(model) or "gpt-5-mini"
     index = max(0, index)
 
     # parse customize headers
@@ -698,7 +705,7 @@ async def check_async(
     wander: bool = False,
     question: str = "",
     keyword: str = "",
-    model: str = "gpt-3.5-turbo",
+    model: str = "gpt-5-mini",
     concurrency: int = 512,
     show_progress: bool = True,
     style: int = 0,
@@ -709,7 +716,7 @@ async def check_async(
         domain: str,
         filename: str,
         semaphore: asyncio.Semaphore,
-        model: str = "gpt-3.5-turbo",
+        model: str = "gpt-5-mini",
         detect: bool = True,
         style: int = 0,
         headers: dict = None,
@@ -723,7 +730,7 @@ async def check_async(
                 if not params or not params.url:
                     continue
 
-                real_model = params.model or model or "gpt-3.5-turbo"
+                real_model = params.model or model or "gpt-5-mini"
                 style = params.style or style
 
                 # available check
@@ -817,7 +824,7 @@ async def check_async(
         return []
 
     filename = utils.trim(filename)
-    model = utils.trim(model) or "gpt-3.5-turbo"
+    model = utils.trim(model) or "gpt-5-mini"
 
     # parse customize request headers
     customize_headers = parse_headers(content=headers, delimiter="|")
@@ -880,7 +887,7 @@ def batch_probe(
     candidates: list[str],
     question: str = "",
     keyword: str = "",
-    model: str = "gpt-3.5-turbo",
+    model: str = "gpt-5-mini",
     filename: str = "",
     potentials: str = "",
     wander: bool = False,

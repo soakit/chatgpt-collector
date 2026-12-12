@@ -652,7 +652,7 @@ class OpenAILikeProvider(Provider):
 
 class OpenAIProvider(OpenAILikeProvider):
     def __init__(self, conditions: list[Condition], default_model: str = ""):
-        default_model = trim(default_model) or "gpt-4o-mini"
+        default_model = trim(default_model) or "gpt-5-mini"
         base_url = "https://api.openai.com"
 
         super().__init__("openai", base_url, default_model, conditions)
@@ -738,7 +738,7 @@ class QianFanProvider(OpenAILikeProvider):
 
 class AnthropicProvider(Provider):
     def __init__(self, conditions: list[Condition], default_model: str = ""):
-        default_model = trim(default_model) or "claude-3-5-sonnet-latest"
+        default_model = trim(default_model) or "claude-sonnet-4-5"
         super().__init__("anthropic", "https://api.anthropic.com", "/v1/messages", "", default_model, conditions)
 
     def _get_headers(self, token: str, additional: dict = None) -> dict:
@@ -850,6 +850,7 @@ class AnthropicProvider(Provider):
 
         # see: https://docs.anthropic.com/en/docs/about-claude/models
         return [
+            "claude-sonnet-4-5",
             "claude-3-5-sonnet-latest",
             "claude-3-5-haiku-latest",
             "claude-3-opus-latest",
@@ -863,7 +864,9 @@ class AnthropicProvider(Provider):
 
 class AzureOpenAIProvider(OpenAILikeProvider):
     def __init__(self, conditions: list[Condition], default_model: str = ""):
-        default_model = trim(default_model) or "gpt-4o"
+        # gpt-5-mini (Index ~25) is below DeepSeek V4 Flash (max, ~53) on the
+        # Artificial Analysis chart, so the confirming probe must be stronger.
+        default_model = trim(default_model) or "gpt-5"
         super().__init__(
             name="azure",
             base_url="",
@@ -940,7 +943,7 @@ class AzureOpenAIProvider(OpenAILikeProvider):
 
 class GeminiProvider(Provider):
     def __init__(self, conditions: list[Condition], default_model: str = ""):
-        default_model = trim(default_model) or "gemini-exp-1206"
+        default_model = trim(default_model) or "gemini-3.5-flash"
         base_url = "https://generativelanguage.googleapis.com"
         sub_path = "/v1beta/models"
 
@@ -2706,7 +2709,7 @@ def scan_anthropic_keys(
     else:
         conditions = [Condition(query="", regex=regex)]
 
-    default_model = trim(model) or "claude-3-5-sonnet-latest"
+    default_model = trim(model) or "claude-sonnet-4-5"
     provider = AnthropicProvider(conditions=conditions, default_model=default_model)
 
     return scan(
@@ -2738,7 +2741,7 @@ def scan_azure_keys(
 
     regex = r"[a-z0-9]{32}"
     conditions = [Condition(query=query, regex=regex)]
-    default_model = trim(model) or "gpt-4o"
+    default_model = trim(model) or "gpt-5"
     provider = AzureOpenAIProvider(conditions=conditions, default_model=default_model)
 
     return scan(
@@ -2769,7 +2772,7 @@ def scan_gemini_keys(
 
     regex = r"AIzaSy[a-zA-Z0-9_\-]{33}"
     conditions = [Condition(query=query, regex=regex)]
-    default_model = trim(model) or "gemini-2.0-flash"
+    default_model = trim(model) or "gemini-3.5-flash"
     provider = GeminiProvider(conditions=conditions, default_model=default_model)
 
     return scan(
@@ -2830,7 +2833,7 @@ def scan_openai_keys(
     regex = r"sk(?:-proj)?-[a-zA-Z0-9]{20}T3BlbkFJ[a-zA-Z0-9]{20}|sk-proj-(?:[a-zA-Z0-9_\-]{91}|[a-zA-Z0-9_\-]{123}|[a-zA-Z0-9_\-]{155})A|sk-svcacct-[A-Za-z0-9_\-]+T3BlbkFJ[A-Za-z0-9_\-]+"
 
     conditions = [Condition(query=query, regex=regex)]
-    provider = OpenAIProvider(conditions=conditions, default_model=(trim(model) or "gpt-4o-mini"))
+    provider = OpenAIProvider(conditions=conditions, default_model=(trim(model) or "gpt-5-mini"))
 
     return scan(
         session=session,

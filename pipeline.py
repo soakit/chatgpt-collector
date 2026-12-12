@@ -652,7 +652,7 @@ def collect(params: dict) -> list:
 
     candidates = list(set(candidates))
     chunk = max(params.get("chunk", 256), 1)
-    model = params.get("model", "") or "gpt-3.5-turbo"
+    model = params.get("model", "") or "gpt-5-mini"
     potentials = params.get("potentials", "")
     wander = params.get("wander", False)
     strict = params.get("strict", False)

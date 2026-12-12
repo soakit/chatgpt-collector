@@ -580,7 +580,7 @@ if __name__ == "__main__":
         "--model",
         type=str,
         required=False,
-        default="gpt-4o-mini",
+        default="gpt-5-mini",
         help="model name to chat with",
     )
 

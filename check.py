@@ -247,7 +247,7 @@ def main(args: argparse.Namespace) -> None:
         return
 
     source = os.path.abspath(target)
-    model = utils.trim(args.model).lower() or "gpt-3.5-turbo"
+    model = utils.trim(args.model).lower() or "gpt-5-mini"
     current = time.strftime("%Y%m%d%H%M%S", time.localtime())
 
     result = utils.trim(args.result)
@@ -443,7 +443,7 @@ if __name__ == "__main__":
         "--model",
         type=str,
         required=False,
-        default="gpt-3.5-turbo",
+        default="gpt-5-mini",
         help="model name to chat with",
     )
 

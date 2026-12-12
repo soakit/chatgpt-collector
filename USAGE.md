@@ -66,10 +66,10 @@ pip install -r requirements.txt
 ## 5. `main.py` —— 主流程
 
 ```powershell
-python main.py -c https://example.com/collect.json -a -m gpt-4o-mini -n 512 -s
+python main.py -c https://example.com/collect.json -a -m gpt-5-mini -n 512 -s
 ```
 
-参数：`-c/--config` 远程配置 URL（必需，也读 `COLLECT_CONF`）、`-a/--async` 异步探测、`-m/--model` 模型名（默认 `gpt-4o-mini`）、`-n/--num` 并发数、`-s/--show` 进度条、`-f/--filename` 结果文件名。
+参数：`-c/--config` 远程配置 URL（必需，也读 `COLLECT_CONF`）、`-a/--async` 异步探测、`-m/--model` 模型名（默认 `gpt-5-mini`）、`-n/--num` 并发数、`-s/--show` 进度条、`-f/--filename` 结果文件名。
 
 ### 5.1 远程配置格式
 
@@ -80,7 +80,7 @@ python main.py -c https://example.com/collect.json -a -m gpt-4o-mini -n 512 -s
   "potentials": "",
   "question": "",
   "keyword": "",
-  "model": "gpt-4o-mini",
+  "model": "gpt-5-mini",
 
   "storage": {
     "engine": "gist",
@@ -150,7 +150,7 @@ python main.py -c https://example.com/collect.json -a -m gpt-4o-mini -n 512 -s
 ## 6. `check.py` —— 本地批量检测（最常用）
 
 ```powershell
-python check.py -f candidates.txt -m gpt-4o-mini -t 512 -w -s
+python check.py -f candidates.txt -m gpt-5-mini -t 512 -w -s
 ```
 
 输入文件一行一个域名或完整 URL；结果写到 `availables-<model>-<时间>.txt`。
@@ -158,7 +158,7 @@ python check.py -f candidates.txt -m gpt-4o-mini -t 512 -w -s
 | 参数 | 说明 |
 |---|---|
 | `-f/--filename` | **必填**，待检测文件 |
-| `-m/--model` | 模型名，默认 `gpt-3.5-turbo` |
+| `-m/--model` | 模型名，默认 `gpt-5-mini` |
 | `-p/--provider` | `openwebui` / `oneapi` / `librechat`：自动注册登录拿账号和 API Key |
 | `-a/--allocation` | 额度阈值（$），provider 模式过滤余额不足的账号 |
 | `-w/--wander` | 把 `COMMON_APIS` 四个常见路径都试一遍 |
@@ -235,7 +235,7 @@ python cmd/download.py -k "body=\"ChatGPT is\"" -f result.txt
 最终产出长这样：
 
 ```
-https://example.com/v1/chat/completions?stream=true&version=4&style=0&token=sk-xxx&model=gpt-4o-mini&mapping=gpt-4:gpt-4o-mini
+https://example.com/v1/chat/completions?stream=true&version=4&style=0&token=sk-xxx&model=gpt-5-mini&mapping=gpt-4:gpt-5-mini
 ```
 
 | 参数 | 含义 |
@@ -258,7 +258,7 @@ Cloudflare Worker：把上面收集到的一堆链接塞进 KV（namespace 变�
 
 1. 建 KV namespace 绑定到 `openAPIs`
 2. 加 secret `SECRET_KEY`（请求时放 `Authorization: Bearer <SECRET_KEY>`）
-3. 可选 `GPT35_ONLY=true` 强制把所有请求改成 `gpt-3.5-turbo`
+3. 可选 `GPT5MINI_ONLY=true` 强制把所有请求改成 `gpt-5-mini`（`GPT4OMINI_ONLY`/`GPT35_ONLY` 仍作为旧名兼容）
 4. 可选 `REMOTE_SUBLINK` 指向订阅链接，`POST /v1/sync` 或定时触发自动拉取并写 KV
 
 行为：随机选一个上游 → 按 value 里的 `stream`/`defaultModel`/`modelMapping`/`token` 改造请求 → 失败自动重试下一个（最多 3 次）；上游不支持流式时会自己造 SSE 帧转换。
@@ -288,7 +288,7 @@ Cloudflare Worker：把上面收集到的一堆链接塞进 KV（namespace 变�
 
 **A. 我有一批域名，只想筛出能用的**
 ```powershell
-python check.py -f candidates.txt -m gpt-4o-mini -t 512 -w
+python check.py -f candidates.txt -m gpt-5-mini -t 512 -w
 ```
 
 **B. 我想从某个仓库的部署里找**（纯本地，不需要 token）

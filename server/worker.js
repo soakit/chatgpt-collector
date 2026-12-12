@@ -9,7 +9,7 @@
  * usage:
  * 1. create a KV namespace and bind it to the script variable `openAPIs`
  * 2. add a secret key named `SECRET_KEY = 'your-secret-key'` as environment variable
- * 3. add the environment variable `GPT35_ONLY`, with a value of true or false
+ * 3. add the environment variable `GPT5MINI_ONLY`, with a value of true or false
  * 4. deploy the script to Cloudflare Worker
  * 5. add NextChat API endpoints and access tokens to the KV namespace
  * 6. use the Cloudflare Worker URL as the API endpoint and add the secret key set in step 2 as the Authorization header
@@ -30,7 +30,10 @@ async function doSomeTaskOnASchedule() {
 
 const KV = openAPIs;
 const maxRetries = 3;
-const gpt35Only = (GPT35_ONLY || '').trim().toLowerCase() === 'true';
+// GPT5MINI_ONLY forces every request to gpt-5-mini. GPT4OMINI_ONLY and
+// GPT35_ONLY are kept as legacy aliases so existing deployments do not
+// silently change behaviour.
+const gpt5MiniOnly = (GPT5MINI_ONLY || GPT4OMINI_ONLY || GPT35_ONLY || '').trim().toLowerCase() === 'true';
 const userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 
 async function handleRequest(request) {
@@ -101,8 +104,8 @@ async function handleProxy(request) {
     const requestBody = await request.json();
     const isStreamReq = requestBody.stream || false;
 
-    if (gpt35Only) {
-        requestBody.model = "gpt-3.5-turbo";
+    if (gpt5MiniOnly) {
+        requestBody.model = "gpt-5-mini";
     }
 
     const headers = new Headers(request.headers);
@@ -223,7 +226,7 @@ async function handleProxy(request) {
             if (contentType.includes('application/json')) {
                 try {
                     const data = await response.json();
-                    const model = data?.model || requestBody.model || 'gpt-3.5-turbo';
+                    const model = data?.model || requestBody.model || 'gpt-5-mini';
 
                     // 'chatcmpl-'.length = 10
                     const messageId = (data?.id || '').slice(10);
@@ -363,15 +366,15 @@ async function handleSyncFromRemote() {
 }
 
 function listSupportModels() {
-    if (gpt35Only) {
+    if (gpt5MiniOnly) {
         return [
             {
-                "id": "gpt-3.5-turbo",
+                "id": "gpt-5-mini",
                 "object": "model",
                 "created": 1685474247,
                 "owned_by": "openai",
                 "permission": [],
-                "root": "gpt-3.5-turbo",
+                "root": "gpt-5-mini",
                 "parent": null
             }
         ]
@@ -1201,7 +1204,7 @@ function transformToJSON(text, model, messageId) {
     return JSON.stringify({
         'id': `chatcmpl-${messageId}`,
         "object": "chat.completion.chunk",
-        'model': model || 'gpt-3.5-turbo',
+        'model': model || 'gpt-5-mini',
         "created": Math.floor(Date.now() / 1000),
         'choices': [{
             "index": 0,

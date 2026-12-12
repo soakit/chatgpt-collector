@@ -97,7 +97,7 @@ def main(args: argparse.Namespace) -> None:
 
         filename = utils.trim(args.filename)
         if not filename:
-            model = utils.trim(args.model) or "gpt-3.5-turbo"
+            model = utils.trim(args.model) or "gpt-5-mini"
             now = datetime.now().strftime("%Y%m%d%H%M")
             filename = f"sites-{model}-{now}.txt"
 
@@ -219,7 +219,7 @@ if __name__ == "__main__":
         "--model",
         type=str,
         required=False,
-        default="gpt-3.5-turbo",
+        default="gpt-5-mini",
         help="model name to chat with",
     )
 
