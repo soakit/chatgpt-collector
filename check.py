@@ -218,6 +218,7 @@ def preprocess(
 
     # save service info to file
     summary = f"{os.path.splitext(filepath)[0]}-summary.json"
+    os.makedirs(os.path.dirname(summary), exist_ok=True)
     with open(summary, "w+", encoding="utf8") as f:
         f.write(json.dumps(passes))
         f.flush()
